@@ -41,6 +41,12 @@ const SKILLS_EXPECTED = {
   },
 };
 
+// The 4s of "44" touch, and the checksum used to "fix" that into wrong 60s.
+SKILLS_EXPECTED["skills-touching"] = {
+  total: 919,
+  levels: levelsOf([10, 1, 44, 46, 1, 1, 44, 44, 1, 1, 46, 43, 1, 1, 45, 40, 1, 1, 57, 54, 1, 60, 52, 51, 1, 47, 66, 60, 57, 42]),
+};
+
 // A whole game window from after the Q1 update, panel in the bottom right.
 const Q1_UPDATE = { window: "Screenshot 2026-11-27 212055", unlocks: "Screenshot 2026-11-27 212108" };
 SKILLS_EXPECTED[Q1_UPDATE.window] = {

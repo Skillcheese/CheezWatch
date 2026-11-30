@@ -159,6 +159,28 @@ export function digitTemplates(makeContext, fontFamily) {
   };
 }
 
+// Tight kerning can make neighbours touch (the crossbars of "44"), so a blob
+// wider than any one digit is cut at its faintest column near the middle.
+function splitWide(ink, w, box) {
+  const bw = box.x1 - box.x0, bh = box.y1 - box.y0;
+  if (bw <= bh * 0.95) return [box];
+  let cut = -1, least = Infinity;
+  for (let x = box.x0 + Math.round(bw * 0.3); x < box.x0 + Math.round(bw * 0.7); x++) {
+    let s = 0;
+    for (let y = box.y0; y < box.y1; y++) s += ink[y * w + x];
+    if (s < least) { least = s; cut = x; }
+  }
+  const tighten = (b) => {
+    let { x0, x1, y0, y1 } = b, top = y1, bottom = y0;
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (ink[y * w + x] > 0.5) { top = Math.min(top, y); bottom = y + 1; }
+    return { x0, x1, y0: top, y1: Math.max(bottom, top + 1) };
+  };
+  return [
+    ...splitWide(ink, w, tighten({ ...box, x1: cut })),
+    ...splitWide(ink, w, tighten({ ...box, x0: cut + 1 })),
+  ];
+}
+
 /**
  * Reads a whole number from a crop. Returns { value, digits: [{ digit,
  * distance, ranked }] }, with value null when there's no text. `ranked` is
@@ -167,7 +189,7 @@ export function digitTemplates(makeContext, fontFamily) {
 export function readNumber(img, templates) {
   const { ink, empty } = inkMap(img);
   if (empty) return { value: null, digits: [] };
-  const boxes = segment(ink, img.width, img.height);
+  const boxes = segment(ink, img.width, img.height).flatMap((b) => splitWide(ink, img.width, b));
   // One height for the whole number, so a short-looking 1 doesn't skew it.
   const height = Math.max(0, ...boxes.map((b) => b.y1 - b.y0));
   const set = templates(height);
