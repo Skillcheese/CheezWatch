@@ -96,6 +96,11 @@ const UNLOCKS_EXPECTED = {
     plunder: `pet ${TOOLS3} L1 L2`, barter: `pet ${TOOLS3} L1`, bard: `shiny_pet ${TOOLS3} L1 L2`,
     discover: `${TOOLS3} L1 L2`,
   },
+  // 1px frames drawn two pixels outside the fitted cell edge.
+  "unlocks-thin": {
+    levels: "L1 L2", strike: "D1", defend: "D1", vigor: "L1", fortify: "T1 D1 L1 L2", cook: "D1", mine: "D1",
+    smith: "D1", forage: "L1", craft: "D1", invoke: "L1 L2", brew: "L1", bard: "pet D1 L1", discover: "L1 L2",
+  },
 };
 
 test("tells a pre-Q1 grid from a Q1 one", { skip }, () => {

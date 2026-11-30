@@ -33,21 +33,24 @@ function cellMedian(lum, w, x0, y0, size) {
   return median(v);
 }
 
-// How bright the cell's frame is above the grid background, from the top edge
-// and the brighter of the side edges (the bottom-left holds the tier label).
-// A side's value is the median along it of the brightest pixel near the edge,
-// so icons poking into the band don't count as a frame.
+// How bright the cell's frame is above the grid background: the dimmest of its
+// four edges, since an owned neighbour's frame across the gap can light one
+// edge but never all four. An edge's value is the median along its middle of
+// the brightest pixel near it, so icons and the tier label poking into the
+// band don't count as a frame.
 function frameScore(lum, w, h, x0, y0, size, bg) {
   const band = Math.max(2, Math.round(size * 0.12));
   const lo = Math.round(size * 0.2), hi = Math.round(size * 0.8);
   const at = (x, y) => (x >= 0 && y >= 0 && x < w && y < h ? lum[y * w + x] : 0);
-  // Thin frames sit right on the lattice line, which rounding can put a pixel
-  // outside the cell, so each band starts one pixel out.
+  // Thin frames sit right on the lattice line, which a fractional pitch can put
+  // a couple of pixels outside the cell, so each band starts a little out
+  // (short of the neighbouring cell's frame across the gap).
+  const out = Math.max(1, Math.round(size * 0.04));
   const side = (pick) => {
     const v = [];
     for (let t = lo; t < hi; t++) {
       let m = 0;
-      for (let d = -1; d < band; d++) m = Math.max(m, pick(t, d));
+      for (let d = -out; d < band; d++) m = Math.max(m, pick(t, d));
       v.push(m);
     }
     return median(v);
@@ -55,7 +58,8 @@ function frameScore(lum, w, h, x0, y0, size, bg) {
   const top = side((t, d) => at(x0 + t, y0 + d));
   const right = side((t, d) => at(x0 + size - 1 - d, y0 + t));
   const left = side((t, d) => at(x0 + d, y0 + t));
-  return Math.min(top, Math.max(right, left)) - bg;
+  const bottom = side((t, d) => at(x0 + t, y0 + size - 1 - d));
+  return Math.min(top, bottom, right, left) - bg;
 }
 
 // A fractional pitch spreads each edge over neighbouring integer lags, which
