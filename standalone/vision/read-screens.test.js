@@ -47,6 +47,12 @@ SKILLS_EXPECTED["skills-touching"] = {
   levels: levelsOf([10, 1, 44, 46, 1, 1, 44, 44, 1, 1, 46, 43, 1, 1, 45, 40, 1, 1, 57, 54, 1, 60, 52, 51, 1, 47, 66, 60, 57, 42]),
 };
 
+// Fortify past 99 shows three digits.
+SKILLS_EXPECTED["100"] = {
+  total: 1759,
+  levels: levelsOf([55, 57, 67, 65, 56, 56, 50, 50, 47, 50, 65, 64, 45, 44, 52, 50, 49, 50, 70, 73, 61, 60, 60, 53, 54, 100, 53, 56, 71, 76]),
+};
+
 // A whole game window from after the Q1 update, panel in the bottom right.
 const Q1_UPDATE = { window: "Screenshot 2026-11-27 212055", unlocks: "Screenshot 2026-11-27 212108" };
 SKILLS_EXPECTED[Q1_UPDATE.window] = {

@@ -58,7 +58,7 @@ export function readSkillsPanel(img, refs, templates) {
   const levels = {};
   skillIdx.forEach((i, k) => {
     const v = values[k];
-    if (v == null || v < 1 || v > 99) warnings.push(`Unreadable level for ${ids[i].id}.`);
+    if (v == null || v < 1 || v > 999) warnings.push(`Unreadable level for ${ids[i].id}.`);
     else levels[ids[i].id] = v;
   });
   return { levels, total, checksum, warnings };
